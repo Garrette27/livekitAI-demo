@@ -10,6 +10,7 @@ import { signInWithPopup, onAuthStateChanged, User, signOut } from 'firebase/aut
 import { doc, setDoc, updateDoc, getDoc } from 'firebase/firestore';
 import InvitationManager from '@/components/InvitationManager';
 import CollapsibleSidebar from '@/components/CollapsibleSidebar';
+import apiFetch from '@/lib/api-client';
 
 // Type definitions for Web Speech API
 declare global {
@@ -69,7 +70,7 @@ function DoctorRoomClient({ roomName }: { roomName: string }) {
     setError(null);
 
     try {
-      const response = await fetch('/api/doctor-access', {
+      const response = await apiFetch('/api/doctor-access', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -149,7 +150,7 @@ function DoctorRoomClient({ roomName }: { roomName: string }) {
 
           // Track consultation start for AI summarization
           try {
-            const response = await fetch('/api/track-consultation', {
+            const response = await apiFetch('/api/track-consultation', {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',

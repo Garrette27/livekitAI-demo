@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import apiFetch from '@/lib/api-client';
 
 export default function DebugPage() {
   const [roomName, setRoomName] = useState('');
@@ -14,7 +15,7 @@ export default function DebugPage() {
     setTestResult(null);
     
     try {
-      const response = await fetch('/api/test-webhook');
+      const response = await apiFetch('/api/test-webhook');
       const result = await response.json();
       setTestResult(result);
     } catch (error) {
@@ -29,7 +30,7 @@ export default function DebugPage() {
     setTestResult(null);
     
     try {
-      const response = await fetch('/api/env-check');
+      const response = await apiFetch('/api/env-check');
       const result = await response.json();
       setTestResult(result);
     } catch (error) {
@@ -49,7 +50,7 @@ export default function DebugPage() {
     setTestResult(null);
     
     try {
-      const response = await fetch('/api/manual-webhook', {
+      const response = await apiFetch('/api/manual-webhook', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -75,7 +76,7 @@ export default function DebugPage() {
     setTestResult(null);
     
     try {
-      const response = await fetch('/api/test-livekit-webhook', {
+      const response = await apiFetch('/api/test-livekit-webhook', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

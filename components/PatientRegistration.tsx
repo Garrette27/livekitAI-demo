@@ -7,6 +7,7 @@ import {
   DeviceFingerprint,
   GeolocationData
 } from '@/lib/types';
+import apiFetch from '@/lib/api-client';
 
 interface PatientRegistrationProps {
   invitationEmail: string;
@@ -93,7 +94,7 @@ export default function PatientRegistration({
         geolocation: geolocation || undefined,
       };
 
-      const response = await fetch('/api/user/register', {
+      const response = await apiFetch('/api/user/register', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

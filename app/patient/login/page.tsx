@@ -5,6 +5,8 @@ import { auth, db, provider } from "@/lib/firebase";
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signInWithPopup } from "firebase/auth";
 import { useRouter, useSearchParams } from "next/navigation";
 import { doc, getDoc, setDoc, serverTimestamp, query, where, getDocs, collection } from "firebase/firestore";
+import apiFetch from '@/lib/api-client';
+import { createMockUser, setDemoUser, mockUserToFirebaseUser } from '@/lib/demo-mode';
 
 export const dynamic = 'force-dynamic';
 
@@ -195,7 +197,7 @@ function PatientLoginContent() {
     try {
       // Use POST endpoint to validate user and trigger password reset email from server
       console.log('Requesting password reset for:', email.trim());
-      const resetResponse = await fetch('/api/password-reset', {
+      const resetResponse = await apiFetch('/api/password-reset', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -258,6 +260,13 @@ function PatientLoginContent() {
     } finally {
       setResetLoading(false);
     }
+  };
+
+  const handleDemoMode = () => {
+    const mockUser = createMockUser('patient');
+    setDemoUser(mockUser, 'patient');
+    // Redirect to dashboard
+    window.location.href = '/patient/dashboard';
   };
 
   const handleGoogleSignIn = async () => {
@@ -391,6 +400,35 @@ function PatientLoginContent() {
             {error}
           </div>
         )}
+
+        {/* Demo Mode Button */}
+        <div style={{
+          marginBottom: '1.5rem',
+          padding: '1rem',
+          backgroundColor: '#fef3c7',
+          border: '2px dashed #f59e0b',
+          borderRadius: '0.5rem'
+        }}>
+          <p style={{ fontSize: '0.75rem', color: '#92400e', marginBottom: '0.5rem', fontWeight: '600' }}>
+            🎭 DEMO MODE (For Presentation)
+          </p>
+          <button
+            onClick={handleDemoMode}
+            style={{
+              width: '100%',
+              padding: '0.75rem',
+              backgroundColor: '#f59e0b',
+              color: 'white',
+              border: 'none',
+              borderRadius: '0.5rem',
+              fontWeight: '600',
+              cursor: 'pointer',
+              fontSize: '0.875rem'
+            }}
+          >
+            Enter as Demo Patient
+          </button>
+        </div>
 
         {/* Login Method Toggle */}
         <div style={{

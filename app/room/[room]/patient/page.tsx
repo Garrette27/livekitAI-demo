@@ -5,6 +5,7 @@ import { LiveKitRoom, VideoConference } from '@livekit/components-react';
 import Link from 'next/link';
 import { auth, provider } from '@/lib/firebase';
 import { signInWithPopup, onAuthStateChanged, User, signOut } from 'firebase/auth';
+import apiFetch from '@/lib/api-client';
 
 // Client component for the patient room functionality
 function PatientRoomClient({ roomName }: { roomName: string }) {
@@ -35,7 +36,7 @@ function PatientRoomClient({ roomName }: { roomName: string }) {
           // First, link all consultations that match this patient's email
           if (user.email) {
             try {
-              await fetch('/api/link-patient-consultations', {
+              await apiFetch('/api/link-patient-consultations', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -54,7 +55,7 @@ function PatientRoomClient({ roomName }: { roomName: string }) {
           if (wasInCall === 'true') {
             try {
               // Update consultation to link patient user ID
-              await fetch('/api/track-consultation', {
+              await apiFetch('/api/track-consultation', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -111,7 +112,7 @@ function PatientRoomClient({ roomName }: { roomName: string }) {
           navigator.sendBeacon('/api/track-consultation', data);
         } else {
           // Fallback for browsers that don't support sendBeacon
-          fetch('/api/track-consultation', {
+          apiFetch('/api/track-consultation', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: data,
@@ -133,7 +134,7 @@ function PatientRoomClient({ roomName }: { roomName: string }) {
       if (document.hidden && token) {
         console.log('Patient tab hidden, tracking leave for room:', roomName);
         // Track patient leaving when tab becomes hidden
-        fetch('/api/track-consultation', {
+        apiFetch('/api/track-consultation', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -190,7 +191,7 @@ function PatientRoomClient({ roomName }: { roomName: string }) {
       localStorage.setItem(`patientInCall_${roomName}`, 'true');
 
       // Get LiveKit token from API route for patient
-      const res = await fetch('/api/token', {
+      const res = await apiFetch('/api/token', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
@@ -210,7 +211,7 @@ function PatientRoomClient({ roomName }: { roomName: string }) {
 
       // Track patient joining consultation
       try {
-        await fetch('/api/track-consultation', {
+        await apiFetch('/api/track-consultation', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -575,7 +576,7 @@ function PatientRoomClient({ roomName }: { roomName: string }) {
           
           // Track patient leaving consultation
           console.log('Tracking patient leave for room:', roomName, 'patient:', patientName, 'user:', user?.uid);
-          fetch('/api/track-consultation', {
+          apiFetch('/api/track-consultation', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -784,7 +785,7 @@ function PatientRoomClient({ roomName }: { roomName: string }) {
               onClick={async () => {
                 // Track patient leaving consultation
                 try {
-                  await fetch('/api/track-consultation', {
+                  await apiFetch('/api/track-consultation', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({

@@ -10,6 +10,7 @@ import { doc, setDoc, updateDoc, getDoc } from 'firebase/firestore';
 import Link from 'next/link';
 import InvitationManager from '@/components/InvitationManager';
 import CollapsibleSidebar from '@/components/CollapsibleSidebar';
+import apiFetch from '@/lib/api-client';
 
 // Type definitions for Web Speech API
 declare global {
@@ -162,7 +163,7 @@ function RoomClient({ roomName }: { roomName: string }) {
       const identity = user.displayName || user.email || user.uid;
 
       // Get LiveKit token from API route
-      const res = await fetch('/api/token', {
+      const res = await apiFetch('/api/token', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ roomName, participantName: identity }),
@@ -192,7 +193,7 @@ function RoomClient({ roomName }: { roomName: string }) {
     const getToken = async () => {
       try {
         console.log('Getting token for room:', roomName, 'as:', user.displayName || user.uid);
-        const response = await fetch('/api/token', {
+        const response = await apiFetch('/api/token', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -1086,7 +1087,7 @@ function RoomClient({ roomName }: { roomName: string }) {
     // Proactively record consultation completion for the doctor side
     try {
       if (roomName && user?.uid) {
-        await fetch('/api/track-consultation', {
+        await apiFetch('/api/track-consultation', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ roomName, action: 'leave', userId: user.uid })

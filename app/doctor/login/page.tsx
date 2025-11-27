@@ -6,6 +6,7 @@ import { auth, provider } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
 import { db } from "@/lib/firebase";
 import { doc, setDoc, getDoc, serverTimestamp, query, where, getDocs, collection } from "firebase/firestore";
+import { createMockUser, setDemoUser } from '@/lib/demo-mode';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,6 +30,13 @@ export default function DoctorLoginPage() {
       console.warn('Firebase not initialized');
     }
   }, []);
+
+  const handleDemoMode = () => {
+    const mockUser = createMockUser('doctor');
+    setDemoUser(mockUser, 'doctor');
+    // Redirect to dashboard
+    window.location.href = '/doctor/dashboard';
+  };
 
   const signInWithGoogle = async () => {
     if (!auth || !provider) {
@@ -345,6 +353,35 @@ export default function DoctorLoginPage() {
             {error}
           </div>
         )}
+
+        {/* Demo Mode Button */}
+        <div style={{
+          marginBottom: '1.5rem',
+          padding: '1rem',
+          backgroundColor: '#dbeafe',
+          border: '2px dashed #2563eb',
+          borderRadius: '0.5rem'
+        }}>
+          <p style={{ fontSize: '0.75rem', color: '#1e40af', marginBottom: '0.5rem', fontWeight: '600' }}>
+            🎭 DEMO MODE (For Presentation)
+          </p>
+          <button
+            onClick={handleDemoMode}
+            style={{
+              width: '100%',
+              padding: '0.75rem',
+              backgroundColor: '#2563eb',
+              color: 'white',
+              border: 'none',
+              borderRadius: '0.5rem',
+              fontWeight: '600',
+              cursor: 'pointer',
+              fontSize: '0.875rem'
+            }}
+          >
+            Enter as Demo Doctor
+          </button>
+        </div>
 
         {/* Login Method Toggle */}
         <div style={{

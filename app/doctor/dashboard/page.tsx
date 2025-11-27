@@ -6,6 +6,7 @@ import { collection, onSnapshot, orderBy, query, Timestamp, where, limit } from 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { isDoctor } from '@/lib/auth-utils';
+import { getDemoUser, isDemoMode, mockUserToFirebaseUser, clearDemoMode } from '@/lib/demo-mode';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,6 +40,19 @@ export default function DoctorDashboard() {
 
   // Handle authentication and role check
   useEffect(() => {
+    // Check for demo mode first
+    if (isDemoMode()) {
+      const demoData = getDemoUser();
+      if (demoData && demoData.role === 'doctor') {
+        const mockFirebaseUser = mockUserToFirebaseUser(demoData.user);
+        setUser(mockFirebaseUser as any);
+        setIsAuthorized(true);
+        setLoading(false);
+        return;
+      }
+    }
+
+    // Regular Firebase auth
     if (auth) {
       const unsubscribe = onAuthStateChanged(auth, async (user) => {
         setUser(user);
@@ -59,6 +73,13 @@ export default function DoctorDashboard() {
   }, [router]);
 
   useEffect(() => {
+    // In demo mode, show empty summaries (or mock data)
+    if (isDemoMode() && isAuthorized) {
+      setSummaries([]);
+      setLoading(false);
+      return;
+    }
+
     if (!user || !db || !isAuthorized) return;
 
     const summariesRef = collection(db, 'call-summaries');
@@ -134,7 +155,14 @@ export default function DoctorDashboard() {
               Create Room
             </Link>
             <button
-              onClick={() => auth && auth.signOut()}
+              onClick={() => {
+                if (isDemoMode()) {
+                  clearDemoMode();
+                  window.location.href = '/doctor/login';
+                } else if (auth) {
+                  auth.signOut();
+                }
+              }}
               style={{
                 backgroundColor: '#dc2626',
                 color: 'white',

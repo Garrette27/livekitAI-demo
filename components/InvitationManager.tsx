@@ -9,6 +9,7 @@ import {
   CreateInvitationResponse,
   InvitationListItem 
 } from '@/lib/types';
+import apiFetch from '@/lib/api-client';
 
 interface InvitationManagerProps {
   user: User;
@@ -43,7 +44,7 @@ export default function InvitationManager({ user, roomName }: InvitationManagerP
         expiresInHours: formData.expiresInHours,
       };
 
-      const response = await fetch('/api/invite/create', {
+      const response = await apiFetch('/api/invite/create', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

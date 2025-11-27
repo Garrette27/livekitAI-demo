@@ -6,6 +6,8 @@ import { collection, onSnapshot, orderBy, query, Timestamp, where, limit, doc, g
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { isPatient, getUserProfile } from '@/lib/auth-utils';
+import apiFetch from '@/lib/api-client';
+import { getDemoUser, isDemoMode, mockUserToFirebaseUser } from '@/lib/demo-mode';
 
 export const dynamic = 'force-dynamic';
 
@@ -62,6 +64,19 @@ export default function PatientDashboard() {
 
   // Handle authentication and role check
   useEffect(() => {
+    // Check for demo mode first
+    if (isDemoMode()) {
+      const demoData = getDemoUser();
+      if (demoData && demoData.role === 'patient') {
+        const mockFirebaseUser = mockUserToFirebaseUser(demoData.user);
+        setUser(mockFirebaseUser as any);
+        setIsAuthorized(true);
+        setLoading(false);
+        return;
+      }
+    }
+
+    // Regular Firebase auth
     if (auth) {
       const unsubscribe = onAuthStateChanged(auth, async (user) => {
         setUser(user);
@@ -74,7 +89,7 @@ export default function PatientDashboard() {
           } else {
             // Patient is authenticated - link any consultations that match their email
             try {
-              await fetch('/api/link-patient-consultations', {
+              await apiFetch('/api/link-patient-consultations', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -112,6 +127,13 @@ export default function PatientDashboard() {
   };
 
   useEffect(() => {
+    // In demo mode, show empty summaries
+    if (isDemoMode() && isAuthorized) {
+      setSummaries([]);
+      setLoading(false);
+      return;
+    }
+
     if (!user || !db || !isAuthorized) {
       setLoading(false);
       return;

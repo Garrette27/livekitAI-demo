@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import apiFetch from '@/lib/api-client';
 
 export default function TestPage() {
   const [roomName, setRoomName] = useState('test-room-' + Date.now());
@@ -14,7 +15,7 @@ export default function TestPage() {
     try {
       console.log('Testing webhook for room:', roomName);
       
-      const response = await fetch('/api/manual-webhook', {
+      const response = await apiFetch('/api/manual-webhook', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ roomName })
@@ -45,7 +46,7 @@ export default function TestPage() {
     try {
       console.log('Testing LiveKit webhook for room:', roomName);
       
-      const response = await fetch('/api/test-livekit-webhook', {
+      const response = await apiFetch('/api/test-livekit-webhook', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ roomName })
@@ -76,7 +77,7 @@ export default function TestPage() {
     try {
       console.log('Checking environment configuration...');
       
-      const response = await fetch('/api/env-check');
+      const response = await apiFetch('/api/env-check');
       const data = await response.json();
       console.log('Environment check result:', data);
       setEnvCheck(data);

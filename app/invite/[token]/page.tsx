@@ -9,6 +9,7 @@ import {
   ValidateInvitationResponse, 
   DeviceFingerprint 
 } from '@/lib/types';
+import apiFetch from '@/lib/api-client';
 
 function InvitePageContent() {
   const params = useParams();
@@ -53,7 +54,7 @@ function InvitePageContent() {
           deviceFingerprint,
         };
 
-        const response = await fetch('/api/invite/validate', {
+        const response = await apiFetch('/api/invite/validate', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -107,7 +108,7 @@ function InvitePageContent() {
               userEmail: registeredEmail,
             };
 
-            const response = await fetch('/api/invite/validate', {
+            const response = await apiFetch('/api/invite/validate', {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',

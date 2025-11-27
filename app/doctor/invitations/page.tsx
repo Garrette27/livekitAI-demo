@@ -9,6 +9,7 @@ import { useRouter } from 'next/navigation';
 import InvitationManager from '@/components/InvitationManager';
 import { Invitation } from '@/lib/types';
 import { isDoctor } from '@/lib/auth-utils';
+import { getDemoUser, isDemoMode, mockUserToFirebaseUser, clearDemoMode } from '@/lib/demo-mode';
 
 export default function DoctorInvitationsPage() {
   const [user, setUser] = useState<User | null>(null);
@@ -19,6 +20,19 @@ export default function DoctorInvitationsPage() {
   const router = useRouter();
 
   useEffect(() => {
+    // Check for demo mode first
+    if (isDemoMode()) {
+      const demoData = getDemoUser();
+      if (demoData && demoData.role === 'doctor') {
+        const mockFirebaseUser = mockUserToFirebaseUser(demoData.user);
+        setUser(mockFirebaseUser as any);
+        setIsAuthorized(true);
+        setLoading(false);
+        return;
+      }
+    }
+
+    // Regular Firebase auth
     if (auth) {
       return onAuthStateChanged(auth, async (user) => {
         setUser(user);
@@ -36,6 +50,13 @@ export default function DoctorInvitationsPage() {
   }, [router]);
 
   useEffect(() => {
+    // In demo mode, show empty invitations list
+    if (isDemoMode() && isAuthorized) {
+      setInvitations([]);
+      setLoading(false);
+      return;
+    }
+
     if (!user || !db || !isAuthorized) {
       setLoading(false);
       return;
@@ -60,6 +81,12 @@ export default function DoctorInvitationsPage() {
   }, [user, isAuthorized]);
 
   const revokeInvitation = async (invitationId: string) => {
+    // In demo mode, just show alert
+    if (isDemoMode()) {
+      alert('Invitation revoked successfully (Demo Mode)');
+      return;
+    }
+
     if (!db) return;
     
     try {
@@ -147,7 +174,14 @@ export default function DoctorInvitationsPage() {
               Create Room
             </Link>
             <button
-              onClick={() => auth && auth.signOut()}
+              onClick={() => {
+                if (isDemoMode()) {
+                  clearDemoMode();
+                  window.location.href = '/doctor/login';
+                } else if (auth) {
+                  auth.signOut();
+                }
+              }}
               style={{
                 backgroundColor: '#dc2626',
                 color: 'white',

@@ -5,6 +5,7 @@ import { auth, db } from '@/lib/firebase';
 import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import { collection, doc, serverTimestamp, setDoc, updateDoc, getFirestore } from 'firebase/firestore';
 import Link from 'next/link';
+import { getDemoUser, isDemoMode, mockUserToFirebaseUser } from '@/lib/demo-mode';
 
 // Force dynamic rendering to prevent build-time Firebase errors
 export const dynamic = 'force-dynamic';
@@ -20,6 +21,17 @@ export default function Page() {
   const [isFirebaseReady, setIsFirebaseReady] = useState<boolean>(false);
 
   useEffect(() => {
+    // Check for demo mode first
+    if (isDemoMode()) {
+      const demoData = getDemoUser();
+      if (demoData && demoData.role === 'doctor') {
+        const mockFirebaseUser = mockUserToFirebaseUser(demoData.user);
+        setUser(mockFirebaseUser as any);
+        setIsFirebaseReady(true);
+        return;
+      }
+    }
+
     // Check if Firebase is initialized
     if (auth && db) {
       setIsFirebaseReady(true);
@@ -85,13 +97,36 @@ export default function Page() {
       return;
     }
 
-    if (!db) {
-      alert('Firebase not initialized. Please refresh the page.');
+    if (!user) {
+      alert('Please sign in to create a room.');
       return;
     }
 
-    if (!user) {
-      alert('Please sign in to create a room.');
+    // In demo mode, skip Firebase operations
+    if (isDemoMode()) {
+      try {
+        setIsCreating(true);
+        setError(null);
+        
+        console.log('Creating room in demo mode:', roomName);
+        
+        // Generate share URL (mock)
+        const shareUrl = `${window.location.origin}/room/${roomName}/patient`;
+        setShareUrl(shareUrl);
+        
+        // Redirect to create-room page
+        window.location.href = `/create-room/${roomName}`;
+      } catch (error) {
+        console.error('Error creating room:', error);
+        setError('Error creating room. Please try again.');
+      } finally {
+        setIsCreating(false);
+      }
+      return;
+    }
+
+    if (!db) {
+      alert('Firebase not initialized. Please refresh the page.');
       return;
     }
 

@@ -4,6 +4,7 @@ import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
 import Link from 'next/link';
+import { getDemoUser, isDemoMode, mockUserToFirebaseUser } from '@/lib/demo-mode';
 
 interface CreateRoomClientProps {
   room: string;
@@ -17,6 +18,17 @@ export default function CreateRoomClient({ room }: CreateRoomClientProps) {
   const [isFirebaseReady, setIsFirebaseReady] = useState<boolean>(false);
 
   useEffect(() => {
+    // Check for demo mode first
+    if (isDemoMode()) {
+      const demoData = getDemoUser();
+      if (demoData && demoData.role === 'doctor') {
+        const mockFirebaseUser = mockUserToFirebaseUser(demoData.user);
+        setUser(mockFirebaseUser as any);
+        setIsFirebaseReady(true);
+        return;
+      }
+    }
+
     // Check if Firebase is initialized
     if (auth && db) {
       setIsFirebaseReady(true);
@@ -38,6 +50,34 @@ export default function CreateRoomClient({ room }: CreateRoomClientProps) {
   const createRoom = async () => {
     if (!room.trim()) {
       setError('Invalid room name');
+      return;
+    }
+
+    // In demo mode, skip Firebase operations
+    if (isDemoMode()) {
+      try {
+        setIsCreating(true);
+        setError(null);
+        
+        // Generate share URL (mock)
+        const shareUrl = `${window.location.origin}/room/${room}/patient`;
+        setShareUrl(shareUrl);
+        
+        console.log('Generated share URL (demo mode):', shareUrl);
+        
+        // Copy to clipboard
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          alert('Room created! Share URL copied to clipboard. (Demo Mode)');
+        } catch (err) {
+          alert('Room created! Share URL: ' + shareUrl + ' (Demo Mode)');
+        }
+      } catch (error) {
+        console.error('Error creating room:', error);
+        setError('Error creating room. Please try again.');
+      } finally {
+        setIsCreating(false);
+      }
       return;
     }
 
