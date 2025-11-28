@@ -1,16 +1,22 @@
 /**
  * API Client for frontend-only demo
- * Automatically uses mock API instead of real backend
+ * Uses real LiveKit token generation, mocks everything else
  */
 
 import { mockFetch } from './mock-api';
 
 /**
- * Frontend-only API client
- * All API calls are automatically mocked
+ * Hybrid API client
+ * - Real API: /api/token (for LiveKit video calls)
+ * - Mock API: Everything else (invitations, tracking, etc.)
  */
 export async function apiFetch(url: string, options?: RequestInit): Promise<Response> {
-  // Use mock API for all /api/ calls
+  // Use REAL API for LiveKit token generation
+  if (url === '/api/token' || url.endsWith('/api/token')) {
+    return fetch(url, options);
+  }
+  
+  // Use mock API for all other endpoints
   if (url.startsWith('/api/') || url.includes('/api/')) {
     return mockFetch(url, options);
   }

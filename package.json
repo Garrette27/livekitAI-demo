@@ -13,6 +13,7 @@
     "@livekit/components-styles": "^1.1.6",
     "firebase": "^12.1.0",
     "livekit-client": "^2.15.4",
+    "livekit-server-sdk": "^2.14.2",
     "next": "15.4.6",
     "react": "19.1.0",
     "react-dom": "19.1.0",
